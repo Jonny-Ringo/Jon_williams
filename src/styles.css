@@ -27,6 +27,13 @@ a {
   color: inherit;
   text-decoration: none;
 }
+.inline-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.inline-link:hover {
+  color: var(--blue);
+}
 button {
   font: inherit;
   color: inherit;
