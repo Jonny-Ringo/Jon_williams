@@ -113,9 +113,11 @@ test('deployment keeps every public build asset, fits signed limits, and preserv
       .getByRole('link', { name: 'Career' })
       .click();
     assert.equal(new URL(page.url()).pathname, prefix + 'career/');
-    const downloadEvent = page.waitForEvent('download');
-    await page.getByRole('link', { name: 'Download resume (PDF)' }).click();
-    assert.equal(await (await downloadEvent).failure(), null);
+    for (const link of await page.locator('.career-resume-downloads a').all()) {
+      const downloadEvent = page.waitForEvent('download');
+      await link.click();
+      assert.equal(await (await downloadEvent).failure(), null);
+    }
     assert.deepEqual(failures, []);
     await page.goto(origin + prefix);
     await page

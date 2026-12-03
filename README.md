@@ -58,15 +58,19 @@ The script also works directly: `node deploy-personal-site.mjs --dry-run` or `no
 ## Edit content
 
 - `index.html`: personal story, photo album, homepage project summaries, and contact details.
-- `career/index.html`: professional summary, work history, skills, AI proficiency, and resume content.
+- `career/index.html`: combined hardware and operations career history, skills, AI proficiency, and portfolio. `#hardware` opens The Raven’s Nest GPU builds, Intel, and Retronix; `#operations` opens Forward Research, DA Operations, and customer support. Both sections remain visible without tabs or JavaScript.
+- `src/career-layout.css`: career jump links, two resume download choices, hardware photos, and the featured project preview.
 - `src/projects.js`: expanded project details and their destination links.
 - `src/styles.css`: shared design system, responsive layouts, and print resume styles.
 - `src/themes.css`: crisp white/blue and dark navy palettes, selected automatically with `prefers-color-scheme`. Browser preference changes apply immediately; there is no manual override or stored theme.
 - `src/main.js`: project dialogs, email copying, and legacy-link compatibility.
 - `Jon_Williams_Executive_Technical_Resume_2026.pdf`: the supplied source for the career page’s experience, skills, projects, and education.
+- `Jon_Williams_Data_Center_Technician.pdf`: the supplied hardware and field operations resume. Its corrected figures are approximately 12 GPU systems built, including seven sold and shipped to paying customers.
+- `public/jon-williams-data-center-resume.pdf`: unchanged copy of that data center resume, served by the Data Center Technician Résumé links. The existing executive/technical PDF remains the Technical Operations & Leadership Résumé download. Both choices appear near the introduction, with the relevant download repeated at the end of each experience section.
 - `public/jon-williams-resume.pdf`: a losslessly optimized copy of the supplied executive/technical resume, tracked in Git and served by the career page’s download link. Text and rendered pages were verified against the original; the smaller file fits the existing Arweave upload limit.
 - `scripts/resume-content.js` and `scripts/generate-resume.js`: optional tools for creating a draft from the career content at `artifacts/jon-williams-resume-draft.pdf`. They do not run during Vite startup/build or overwrite the supplied resume. PDF libraries are development tools and are not shipped as browser JavaScript.
 - `imgs/`: original personal photos and other existing assets. Only referenced images enter the production build.
+- `imgs/evga-gtx1080-rig.jpg`: web-sized JPEG copy of the supplied `EVGA 1080FTW rig.png`, shown with the existing Sapphire rig photos. The original is retained unchanged.
 - Project previews use the supplied DumDumz artwork, The Eye's logo (`eyecon2.png`), and AO Alien mascot. The DumDumz are shown as assets sold on AOction House, not artwork authored by Jon; collectible numbers await confirmation.
 - `imgs/the-eye-light.png` and `imgs/the-eye-dark.png`: matching static dashboard screenshots captured in September 2026 from [The Eye](https://eye-of-ao.arweave.net/). Native `<picture>` sources follow the browser theme in both the homepage and project dialog. These are snapshots, not a live metrics feed. Refresh both together with `node scripts/capture-eye.js`.
 - The community operations preview groups Polkadot, Arweave, DAO Academy (`imgs/logo.png`), Sarcophagus, and Decent DAO, with the first two most prominent.
@@ -76,11 +80,11 @@ The script also works directly: `node deploy-personal-site.mjs --dry-run` or `no
 
 The footer website-building invitation is on both pages. Its email link includes a website inquiry subject. Contact buttons use `mailto:` to request the visitor's configured email application. Both contact sections also provide Copy email as an alternative when no working mail handler is configured. There is no form pretending to submit to an unconfigured backend.
 
-The resume link downloads `jon-williams-resume.pdf` directly, without opening a print dialog or requiring JavaScript. Visitors can print the saved file locally. To update the download, replace `public/jon-williams-resume.pdf` with the approved PDF, then rebuild and deploy. Vite copies this file unchanged; editing the career page does not alter it. Keep the supplied original at the repository root. If optimization is needed for Arweave, verify that the download’s text and rendered pages match the original and run the deployment checks. To create a separate draft from the visible career content, run `node scripts/generate-resume.js` and review `artifacts/jon-williams-resume-draft.pdf`. Browser printing still has a basic stylesheet for visitors who choose to print the web page themselves.
+Both resume links download their PDFs directly, without opening a print dialog or requiring JavaScript. To update either download, replace its corresponding file in `public/` with the approved PDF, then rebuild and deploy. Vite copies both PDFs unchanged; editing the career page does not alter them. Keep the supplied originals at the repository root. If optimization is needed for Arweave, verify that the download’s text and rendered pages match the original and run the deployment checks. To create a separate draft from the visible career content, run `node scripts/generate-resume.js` and review `artifacts/jon-williams-resume-draft.pdf`. Browser printing still has a basic stylesheet for visitors who choose to print the web page themselves.
 
 ## Content to refine together
 
-The career copy follows the supplied executive/technical resume: strategic partnerships and founder relationships alongside hands-on development, technical customer success, infrastructure troubleshooting, and analytics. Forward Research and DA Operations are separate current roles. Intel and Retronix are separate earlier roles with their own dates. Projects and education follow the same source. AI proficiency remains part of Skills. Individual PR examples are not listed; visitors can explore the linked GitHub profile.
+The career copy combines both supplied resumes and the approved career-page plan. Hardware experience covers The Raven’s Nest GPU builds, Intel vacuum systems, and Retronix tool moves. Operations experience retains strategic partnerships and founder relationships alongside hands-on development, technical customer success, infrastructure troubleshooting, and analytics. Forward Research and DA Operations remain separate current roles. Projects, training, and AI proficiency are retained. Individual PR examples are not listed; visitors can explore the linked GitHub profile.
 
 Community bot experience means selecting and configuring existing bots, not developing the bots. Keep this distinction in future edits.
 
