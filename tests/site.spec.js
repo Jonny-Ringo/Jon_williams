@@ -134,9 +134,7 @@ test('email copy handles success and an unavailable clipboard', async ({ page, c
   }
 });
 
-test('contact links open Calendly and clicks are not blocked by the site', async ({
-  page,
-}) => {
+test('contact links open Calendly and clicks are not blocked by the site', async ({ page }) => {
   for (const route of ['/', '/career/', '/analytics/']) {
     await page.goto(route);
     await expect(page.locator('.header-contact')).toHaveAttribute(
@@ -165,49 +163,98 @@ test('contact links open Calendly and clicks are not blocked by the site', async
   }
 });
 
-test('resume downloads a complete PDF without requesting a printer', async ({ page }, testInfo) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/career/');
-  await page.evaluate(() => {
-    window.print = () => {
-      window.printRequested = true;
-    };
-  });
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download resume (PDF)' }).click();
-  const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe('Jon-Williams-Resume.pdf');
-  expect(await download.failure()).toBeNull();
-  expect(await page.evaluate(() => window.printRequested)).toBeUndefined();
-  await expect(page).toHaveURL(/\/career\/$/);
-  await expect(page.locator('#career-title')).toBeVisible();
-  const path = testInfo.outputPath('resume.pdf');
-  await download.saveAs(path);
-  const bytes = await readFile(path);
-  const suppliedResume = await readFile(new URL('../public/jon-williams-resume.pdf', import.meta.url));
-  expect(bytes.equals(suppliedResume)).toBe(true);
-  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
-  const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: true });
-  try {
-    const pdf = await task.promise;
-    expect(pdf.numPages).toBe(2);
-    const pages = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const pdfPage = await pdf.getPage(i);
-      const content = await pdfPage.getTextContent();
-      const strings = content.items.filter((item) => 'str' in item);
-      pages.push(
-        strings
-          .map((item) => item.str)
-          .join(' ')
-          .replace(/\s+/g, ' '),
-      );
+for (const resume of [
+  {
+    label: 'Data Center Technician',
+    file: 'jon-williams-data-center-resume.pdf',
+    name: 'Jon-Williams-Data-Center-Technician.pdf',
+    pages: 1,
+  },
+  {
+    label: 'Technical Operations & Leadership',
+    file: 'jon-williams-resume.pdf',
+    name: 'Jon-Williams-Technical-Operations-Leadership.pdf',
+    pages: 2,
+  },
+]) {
+  test(`${resume.label} downloads the supplied PDF without requesting a printer`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/career/');
+    await page.evaluate(() => {
+      window.print = () => {
+        window.printRequested = true;
+      };
+    });
+    const downloadEvent = page.waitForEvent('download');
+    await page
+      .locator('.career-resume-downloads')
+      .getByRole('link', { name: new RegExp(resume.label) })
+      .click();
+    const download = await downloadEvent;
+    expect(download.suggestedFilename()).toBe(resume.name);
+    expect(await download.failure()).toBeNull();
+    expect(await page.evaluate(() => window.printRequested)).toBeUndefined();
+    await expect(page).toHaveURL(/\/career\/$/);
+    await expect(page.locator('#career-title')).toBeVisible();
+    const path = testInfo.outputPath('resume.pdf');
+    await download.saveAs(path);
+    const bytes = await readFile(path);
+    const suppliedResume = await readFile(new URL(`../public/${resume.file}`, import.meta.url));
+    expect(bytes.equals(suppliedResume)).toBe(true);
+    expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+    const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: true });
+    try {
+      const pdf = await task.promise;
+      expect(pdf.numPages).toBe(resume.pages);
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const pdfPage = await pdf.getPage(i);
+        const content = await pdfPage.getTextContent();
+        const strings = content.items.filter((item) => 'str' in item);
+        pages.push(
+          strings
+            .map((item) => item.str)
+            .join(' ')
+            .replace(/\s+/g, ' '),
+        );
+      }
+      const text = pages.join(' ');
+      expect(text).toMatch(/Jon\s+(?:K\.?\s+)?Williams/i);
+    } finally {
+      await task.destroy();
     }
-    const text = pages.join(' ');
-    expect(text).toMatch(/Jon\s+(?:K\.?\s+)?Williams/i);
-  } finally {
-    await task.destroy();
+  });
+}
+
+test('combined career sections have direct links and their own resume downloads', async ({
+  page,
+}) => {
+  await page.goto('/career/');
+  const paths = page.getByRole('navigation', { name: 'Explore career experience' });
+  for (const [id, label, file] of [
+    ['hardware', 'GPU Hardware & Field Operations', 'jon-williams-data-center-resume.pdf'],
+    ['operations', 'Technical & Community Operations', 'jon-williams-resume.pdf'],
+  ]) {
+    await paths.getByRole('link', { name: label }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+    await expect(page.locator(`#${id} [data-resume-download]`)).toHaveAttribute(
+      'href',
+      `../${file}`,
+    );
+    await expect(page.locator('#hardware')).toBeVisible();
+    await expect(page.locator('#operations')).toBeVisible();
   }
+  await expect(page.locator('[data-resume-key="raven"]')).toContainText('approximately 12');
+  await expect(page.locator('[data-resume-key="raven"]')).toContainText('seven sold and shipped');
+  await expect(page.locator('#hardware [data-work-photo]')).toHaveCount(3);
+  await expect(page.locator('#operations [data-resume-key="forward"]')).toContainText('HyperBEAM');
+  await expect(page.locator('.career-eye-preview')).toHaveAttribute(
+    'href',
+    'https://eye-of-ao.arweave.net/',
+  );
 });
 
 test('content and navigation work without JavaScript', async ({ browser }) => {
@@ -222,8 +269,10 @@ test('content and navigation work without JavaScript', async ({ browser }) => {
     .click();
   await expect(page).toHaveURL(/\/career\/$/);
   await expect(page.locator('#experience')).toContainText('Intel', { ignoreCase: true });
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download resume (PDF)' }).click();
-  expect(await (await downloadEvent).failure()).toBeNull();
+  for (const link of await page.locator('.career-resume-downloads a').all()) {
+    const downloadEvent = page.waitForEvent('download');
+    await link.click();
+    expect(await (await downloadEvent).failure()).toBeNull();
+  }
   await context.close();
 });

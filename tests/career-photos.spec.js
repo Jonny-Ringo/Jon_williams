@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 test('work photos open full-size, support keyboard close, and restore focus', async ({ page }) => {
   await page.goto('/career/');
   const photos = page.locator('[data-work-photo]');
-  await expect(photos).toHaveCount(5);
+  await expect(photos).toHaveCount(6);
   for (const photo of await photos.all()) {
     await photo.focus();
     await page.keyboard.press('Enter');

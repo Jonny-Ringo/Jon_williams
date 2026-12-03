@@ -11,7 +11,10 @@ export default defineConfig({
       transformIndexHtml: {
         order: 'post',
         handler: (html) =>
-          html.replace(/href="[^"]+"(\s+data-work-photo>\s*<img\s+src="([^"]+)")/g, 'href="$2"$1'),
+          html.replace(
+            /href="[^"]+"(\s+data-work-photo(?:="")?\s*>\s*<img\s+src="([^"]+)")/g,
+            'href="$2"$1',
+          ),
       },
     },
   ],
